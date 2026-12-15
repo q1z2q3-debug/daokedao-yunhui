@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """重建站内宋体子集：docs/assets/font/runze-serif.woff2。
 
-字符集 = book/k/*.md + book/*.json + book/体例.md + book/叙.md + scripts/build_site.py
+字符集 = book/k/*.md + book/*.json + book/體例.md + book/叙.md + scripts/build_site.py
         + ASCII + 常用中西标点；建完用 fontTools 复核 miss 必须为 0。
 
 用法：python3 scripts/mkfont.py
@@ -18,7 +18,7 @@ EXTRA += '　０１２３４５６７８９·※←→↑↓○●□■△▲�
 
 def charset():
     files = sorted(glob.glob('book/k/*.md')) + sorted(glob.glob('book/*.json'))
-    files += ['book/体例.md', 'book/叙.md', 'scripts/build_site.py']
+    files += ['book/體例.md', 'book/叙.md', 'scripts/build_site.py']
     files += sorted(glob.glob('docs/**/*.html', recursive=True))
     files += sorted(glob.glob('docs/assets/fig2/*.svg'))
     buf = []

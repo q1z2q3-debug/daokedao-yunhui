@@ -26,9 +26,9 @@ def F(sz,bold=False,kai=False):
     return ImageFont.truetype(KAI if kai else (BOLD if bold else SERIF), sz*SS, index=0)
 
 def txt(d,x,y,s,sz,col=INK,bold=False,kai=False,anchor='la'):
-    f=F(sz,bold,kai); bb=d.textbbox((0,0),s,font=f); w=bb[2]-bb[0]
-    if anchor=='center': x=x-w/2
-    elif anchor=='right': x=x-w
+    f=F(sz,bold,kai); bb=d.textbbox((0,0),s,font=f)
+    if anchor=='center': x=x-(bb[0]+bb[2])/2
+    elif anchor=='right': x=x-bb[2]
     d.text((x*SS,y*SS-bb[1]),s,font=f,fill=col)
 
 def build(n,d0):
@@ -38,19 +38,26 @@ def build(n,d0):
         d.rectangle([inset*SS,inset*SS,(W-inset)*SS,(H-inset)*SS],outline=cl,width=wd)
     # 竖线分栏
     d.line([(470*SS,80*SS),(470*SS,(H-90)*SS)],fill=FADE,width=1)
-    # 大字（朱框内墨书）
-    ch=d0['h0']; sz=170
-    cx,cy0=255,380
-    f=F(sz,bold=True); bb=d.textbbox((0,0),ch,font=f)
-    txt(d,cx,cy0,ch,sz,INK,bold=True,anchor='center')
-    d.ellipse([(cx-118)*SS,(cy0-30)*SS,(cx+118)*SS,(cy0+sz+30)*SS],outline=ZHE,width=2)
+    # 大字（先着色再按墨迹定心贴上）
+    ch=d0['h0']; sz=170 if len(ch)==1 else 110
+    lay=Image.new('RGBA',(300*SS,300*SS),(0,0,0,0)); dl=ImageDraw.Draw(lay)
+    f=F(sz,bold=True)
+    dl.text((80*SS,60*SS),ch,font=f,fill=INK)
+    bb=lay.getbbox()
+    gl=lay.crop(bb)
+    cx,cy=255,352
+    img.paste(gl,(int(cx*SS-gl.width/2),int(cy*SS-gl.height/2)),gl)
+    d.ellipse([(cx-112)*SS,(cy-46)*SS,(cx+112)*SS,(cy+150)*SS],outline=ZHE,width=2)
     # 右栏文字
     x0=520; y=130
     txt(d,x0,y,'卷次　'+d0['vol'].replace('　','／'),20,FADE); y+=46
     txt(d,x0,y,d0['sub'],22,INK); y+=54
-    if d0.get('fan'):
-        txt(d,x0,y,'首切　'+d0['fan'],22,INK); y+=54
-    txt(d,x0,y,'首字　'+d0['head'],22,INK); y+=64
+    if d0.get('count'):
+        txt(d,x0,y,d0.get('clab','字數')+'　%d'%d0['count'],22,INK); y+=54
+    if d0.get('head'):
+        txt(d,x0,y,d0.get('lab','首字')+'　'+d0['head'],22,INK); y+=54
+    if d0.get('keep'):
+        txt(d,x0,y,'所合　'+d0['keep'],20,FADE); y+=64
     txt(d,x0,(H-120),'潤澤説　道可道之古今韻會舉要　第%03d課'%n,16,FADE)
     # 朱印
     sx,sy,ss=1140,560,92

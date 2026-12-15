@@ -13,12 +13,22 @@ def C(cx,cy,r,col=INK,sw=1,fill='none'):
     return '<circle cx="%s" cy="%s" r="%s" stroke="%s" stroke-width="%s" fill="%s"/>'%(cx,cy,r,col,sw,fill)
 
 def wrap(s,w=22):
+    import re
     out=[]; line=''
-    for ch in s:
-        line+=ch
-        if len(line)>=w: out.append(line); line=''
+    for tok in re.findall(r'\d+|[^\d]', s):
+        if line and len(line)+len(tok)>w:
+            out.append(line); line=''
+        line+=tok
     if line: out.append(line)
-    return out
+    # 行首避頭點：標點不入行首，併入上一行
+    PUNC = '；，。、：？！）」』'
+    i = 1
+    while i < len(out):
+        while out[i] and out[i][0] in PUNC and i > 0:
+            out[i - 1] += out[i][0]
+            out[i] = out[i][1:]
+        i += 1
+    return [l for l in out if l]
 
 def build_svg(d,n):
     s=['<svg xmlns="http://www.w3.org/2000/svg" width="760" height="400" viewBox="0 0 760 400">',
@@ -29,7 +39,7 @@ def build_svg(d,n):
     s.append(T(760/2,96,d['h0'],34,INK,bold=True))
     # 环
     ring=d['ring'][:8]; k=len(ring)
-    cx,cy,rx,ry=250,225,118,58
+    cx,cy,rx,ry=245,225,112,56
     s.append('<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="none" stroke="%s" stroke-width="0.8"/>'%(cx,cy,rx,ry,LINE))
     for i,ch in enumerate(ring):
         a=2*math.pi*i/k - math.pi/2
@@ -39,11 +49,11 @@ def build_svg(d,n):
     s.append(T(250,225,7,'切',24,ZHE,bold=True) if False else '')
     s.append(T(250,232,d['h0'],30,ZHE,bold=True))
     # 断语
-    lines=wrap(d['verdict'],20)
+    lines=wrap(d['verdict'],13)
     yy=170-((len(lines)-1)*24)/2
     for i,l in enumerate(lines):
-        s.append(T(500,yy+i*30,l,17,ZHE))
-    s.append(T(500,300,'斷　語',12,FADE))
+        s.append(T(530,yy+i*28,l,15,ZHE))
+    s.append(T(530,300,'斷　語',12,FADE))
     # 印
     s.append('<rect x="654" y="300" width="48" height="48" fill="%s"/>'%ZHE)
     s.append(T(678,320,'潤',13,'#F7F4EE',bold=True))

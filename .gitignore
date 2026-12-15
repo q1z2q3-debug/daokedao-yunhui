@@ -1,3 +1,4 @@
-dist/
+dist/apk-*/app/src/main/assets/
+dist/apk-*/build/
 *.idsig
-__pycache__/
+dist/apk-*/.gradle/

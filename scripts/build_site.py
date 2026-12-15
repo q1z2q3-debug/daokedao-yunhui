@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
-"""构建《韻補》站点：book/k/*.md -> docs/k/NNN.html + 首页/叙/总目/待补。"""
+"""构建《古今韻會舉要》站点：book/k/*.md -> docs/k/NNN.html + 首页/叙/总目/待补。"""
 import json, os, re, html
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BOOK = os.path.join(ROOT, '..', 'book')
 DOCS = os.path.join(ROOT, '..', 'docs')
 K = os.path.join(DOCS, 'k')
-SITE = 'https://q1z2q3-debug.github.io/daokedao-yunhui'
+SLUG = "yunhui"
+SITE = 'https://q1z2q3-debug.github.io/daokedao-' + SLUG
 TITLE = '润泽说 道可道之古今韻會舉要'
 VER = open(os.path.join(ROOT, '..', 'VERSION'), encoding='utf-8').read().strip()
 
@@ -28,6 +29,7 @@ figcaption{color:var(--fade);font-size:13px;letter-spacing:1px;margin-top:8px}
 padding-top:18px;border-top:1px solid var(--line)}
 .toc p{margin:0 0 6px}
 .toc a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--line)}
+.vol-h{color:var(--zhe);font-size:15px;letter-spacing:2px;margin:24px 0 8px}
 em{font-style:normal;color:var(--zhe);font-weight:700}
 strong{font-weight:700;color:var(--ink)}
 ul{margin:0 0 1.05em;padding-left:1.6em}
@@ -111,57 +113,60 @@ def build_ke():
         foot = '%s　第 %d 课' % (c['title'], n)
         open(os.path.join(K, '%03d.html' % n), 'w', encoding='utf-8').write(
             SHELL.format(title='第%03d课　%s ｜ %s' % (n, c['title'], TITLE),
-                         desc='二十九卷逐卷读：存證存聲、會通古今',
+                         desc='三十卷　七音百七韻',
                          canonical=SITE + '/k/%03d.html' % n, css=CSS_K, body=body, foot=foot))
         cnt += 1
     return cnt, chs
 
 
-JUAN = ('<h1>五卷总目</h1><div class="meta">隋 陸法言 撰　唐 王仁昫 刊謬補缺　五卷　百九十四韻</div>'
-        '<p>切韻之骨在「以韻統聲、以切定讀」：平聲五十四韻、上聲五十二、去聲五十六、入聲三十二，凡百九十四韻；'
-        '一韻之下分小韻，一小韻一音，音以反切出之。王仁昫刊謬補缺，於陸書加字增訓，故字視原本為備。'
-        '導讀三課，逐韻百九十四課；一韻一課，一課一斷語。</p><div class="toc">%s</div>')
+HEAD_TXT = ('<h1>韻課总目</h1><div class="meta">五卷　百五韻 · 立课百十三</div>'
+            '<p>《古今韻會舉要》之用在「序」：元熊忠就黄公绍《韻會》舉其大要而成，三十卷。以《禮部韻略》為主，佐以毛晃、劉淵所增；依七音排序，以三十六母定每音清濁之等，每韻必起於見母角清音，有音無字則闕。百七韻一目一課（上平十五、下平十五、上三十、去三十、入十七）。本编立卷首三課、韻課百七、附錄三課，凡一百一十三課。</p>'
+            '<p style="color:#7C6D5C;font-size:14px">與《五音集韻》互為體用：彼以母等排今音之字，此以叶音證古音之轉。</p>')
+
 
 def build_pages(cnt, chs):
     md = open(os.path.join(BOOK, '叙.md'), encoding='utf-8').read()
     open(os.path.join(DOCS, 'intro.html'), 'w', encoding='utf-8').write(
-        SHELL.format(title='叙 ｜ ' + TITLE, desc='切韵之后，为什么读王三',
+        SHELL.format(title='叙 ｜ ' + TITLE, desc='三十卷　七音定位　清濁分等',
                      canonical=SITE + '/intro.html', css=CSS, body=md2html(md),
                      foot=TITLE + ' · v' + VER))
     items = load_ch()
-    rows = []
+    blocks, cur = [], None
     for it in items:
+        if it['vol'] != cur:
+            cur = it['vol']
+            blocks.append('<div class="vol-h">%s</div>' % cur)
         if os.path.exists(os.path.join(K, '%03d.html' % it['no'])):
-            rows.append('<p><a href="k/%03d.html">第%03d课　%s</a></p>'
-                        % (it['no'], it['no'], it['title']))
+            blocks.append('<p><a href="k/%03d.html">第%03d课　%s</a></p>'
+                          % (it['no'], it['no'], it['title']))
         else:
-            rows.append('<p style="color:#7C6D5C">第%03d课　%s　（待补）</p>' % (it['no'], it['title']))
-    mulu = JUAN % ''.join(rows)
+            blocks.append('<p style="color:#7C6D5C">第%03d课　%s　（待补）</p>' % (it['no'], it['title']))
+    mulu = HEAD_TXT + '<div class="toc">%s</div>' % ''.join(blocks)
     open(os.path.join(DOCS, 'mulu.html'), 'w', encoding='utf-8').write(
-        SHELL.format(title='总目 ｜ ' + TITLE, desc='五卷三十五部总目', canonical=SITE + '/mulu.html',
+        SHELL.format(title='总目 ｜ ' + TITLE, desc='韻課总目', canonical=SITE + '/mulu.html',
                      css=CSS, body=mulu, foot=TITLE + ' · v' + VER))
     landed = len([it for it in items if os.path.exists(os.path.join(K, '%03d.html' % it['no']))])
     dbody = ('<h1>待补</h1><div class="meta">已落 %d 课／共 %d 课</div>' % (landed, len(items)) +
-             '<p style="text-align:center;color:#7C6D5C">三十五部逐部落盘，双图与田字格随课同出。</p>')
+             '<p style="text-align:center;color:#7C6D5C">逐韵落盘，双图与田字格随课同出。</p>')
     open(os.path.join(DOCS, 'daihu.html'), 'w', encoding='utf-8').write(
         SHELL.format(title='待补 ｜ ' + TITLE, desc='待补之课', canonical=SITE + '/daihu.html',
                      css=CSS, body=dbody, foot=TITLE + ' · v' + VER))
     recent = ''.join('<p><a href="k/%03d.html">第%03d课　%s</a></p>' % (c['no'], c['no'], c['title'])
-                     for c in chs if os.path.exists(os.path.join(K, '%03d.html' % c['no'])))
+                     for c in chs[:4] if os.path.exists(os.path.join(K, '%03d.html' % c['no'])))
     body = ('<h1>%s</h1>'
-            '<div class="meta">五卷 · 三十五古韵部 · 断语立骨 · v%s</div>'
+            '<div class="meta">二卷 · 古音十部 · 舉平該仄 · v%s</div>'
             '<p style="text-align:center;font-size:14px"><a href="intro.html">叙</a> · '
-            '<a href="mulu.html">五卷总目</a> · <a href="daihu.html">待补</a> · '
+            '<a href="mulu.html">韻課总目</a> · <a href="daihu.html">待补</a> · '
             '已落 <em>%d</em> 课</p>%s<hr><div class="toc">%s</div>') % (TITLE, VER, cnt, apk_block(VER), recent)
     open(os.path.join(DOCS, 'index.html'), 'w', encoding='utf-8').write(
-        SHELL.format(title=TITLE, desc='三十五古韵部逐部读：以今韵求古音',
+        SHELL.format(title=TITLE, desc='三十卷　七音百七韻',
                      canonical=SITE + '/', css=CSS, body=body,
                      foot=TITLE + ' · v%s · CC BY-NC-SA 4.0' % VER))
     print('built %d ke; version %s' % (cnt, VER))
 
 
 def apk_block(ver):
-    name = 'daokedao-yunhui-v%s.apk' % ver
+    name = 'daokedao-%s-v%s.apk' % (SLUG, ver)
     path = os.path.join(DOCS, 'dl', name)
     if not os.path.exists(path):
         return ''

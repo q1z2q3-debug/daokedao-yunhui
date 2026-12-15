@@ -1,13 +1,15 @@
-cff-version: 1.2.0
-title: 润泽说 道可道之古今韻會舉要
-version: "0.1.1"
-message: If you use this work, please cite as below.
-type: book
-authors:
-  - family-names: 乔
-    given-names: 忠
-    alias: 润泽
-    affiliation: 润泽说 道可道
-year: 2026
-url: https://q1z2q3-debug.github.io/daokedao-yunhui/
-license: CC-BY-NC-SA-4.0
+{
+  "cff-version": "1.2.0",
+  "title": "润泽说 道可道之古今韻會舉要",
+  "version": "0.1.0",
+  "message": "若引用本编，请注明书名与站点。",
+  "authors": [
+    {
+      "family-names": "乔忠",
+      "given-names": "Runze"
+    }
+  ],
+  "license": "CC-BY-NC-SA-4.0",
+  "url": "https://q1z2q3-debug.github.io/daokedao-yunhui/",
+  "repository-code": "https://github.com/q1z2q3-debug/daokedao-yunhui"
+}

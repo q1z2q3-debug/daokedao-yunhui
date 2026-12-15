@@ -26,4 +26,4 @@ if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
     data=json.load(open(os.path.join(HERE,'data.json'),encoding='utf-8'))
     ns=[int(x) for x in sys.argv[1:]] or sorted(int(k) for k in data)
-    for n in ns: build(n,data[str(n)]['h0'])
+    for n in ns: build(n,data[str(n)]['h0'].replace('※',''))
